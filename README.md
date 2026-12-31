@@ -16,6 +16,52 @@ Abschauen und Anpassen. Nutzt Quellen und Downloader nur für Inhalte, die ihr n
 | Optional: sofort streamen | `altmount`, `radarr-sofort`, `sonarr-sofort` |
 | Optional: Bücher | `audiobookshelf`, `shelfmark` |
 
+## So hängt es zusammen
+
+```mermaid
+flowchart LR
+  U((Ihr))
+
+  subgraph schauen[Schauen und Hören]
+    JF[Jellyfin]
+    ND[Navidrome]
+  end
+
+  subgraph wuensche[Wünschen und Entdecken]
+    MW[Medienwunsch]
+    SE[Seerr]
+  end
+
+  subgraph holen[Beschaffen]
+    AR[Sonarr / Radarr]
+    PR[Prowlarr]
+    DL[SABnzbd / qBittorrent]
+    SS[SoulSync]
+    SL[slskd]
+  end
+
+  DATA[("/data")]
+  DI[Dispatcharr]
+  AM[AudioMuse]
+
+  U --> JF & ND
+  U --> MW & SE
+  MW -- "Filme, Serien" --> SE
+  MW -- Musik --> SS
+  MW -- Empfehlungen --> JF
+  MW <--> ND
+  MW -- "ähnliche Songs" --> AM
+  SE --> AR
+  AR -- suchen --> PR
+  AR -- laden --> DL
+  SS --> SL
+  DL & SL --> DATA
+  DATA --> JF & ND
+  DI -- "Live TV" --> JF
+```
+
+Downloader, Prowlarr und slskd laufen durchs VPN (Gluetun). Bücher und «Sofort schauen» sind im Bild weggelassen.
+
 ## Medienwunsch
 
 Eigener kleiner Python-Dienst, der alles zusammenbindet:
