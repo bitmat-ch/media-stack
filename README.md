@@ -67,20 +67,56 @@ Für die Seite in Jellyfin das Plugin «JavaScript Injector» installieren und d
 
 ## Start
 
-1. `cp .env.example .env` und ausfüllen. Ordner unter `DATA_DIR` und `CONFIG_DIR` anlegen, Besitzer `PUID:PGID`.
-2. Netze anlegen:
-   ```sh
-   docker network create proxy
-   docker network create sofort
-   ```
-3. Stacks einzeln starten, immer mit der gemeinsamen `.env`:
-   ```sh
-   docker compose --env-file .env -f stacks/jellyfin/compose.yaml up -d
-   ```
-   Reihenfolge: Downloader, *arr, Jellyfin/Navidrome, SoulSync und AudioMuse, zuletzt `medienwunsch`
-   (es braucht das Netz von AudioMuse) und Live TV.
-4. In jeder Oberfläche die Verbindungen und API-Schlüssel setzen.
-5. `example.com` und `192.168.1.10` suchen und durch eure Werte ersetzen. Proxy-Beispiel: `stacks/proxy/`.
+Nötig sind ein Linux-Rechner mit Docker und Compose und genug RAM (allein AudioMuse darf bis 6 GB nehmen).
+Diese Anleitung wurde noch nie auf einem frischen Rechner durchgespielt.
+
+**1. Holen und ausfüllen**
+
+```sh
+git clone https://github.com/bitmat-ch/media-stack.git && cd media-stack && cp .env.example .env
+```
+
+In `.env` gehören die VPN-Daten, zwei zufällige Passwörter für AudioMuse und `PUID`/`PGID` (Ausgabe von `id`).
+
+**2. Ordner und Netze anlegen** (in bash; bei anderen Pfaden oder IDs anpassen)
+
+```sh
+sudo mkdir -p /srv/media/config/{gluetun,prowlarr,qbittorrent,sabnzbd,sonarr,radarr,lidarr,seerr,jellyfin,jellyfin-cache,navidrome/data,navidrome/plugins,soulsync/config,slskd/config/incomplete,audiomuse-ai/temp_audio,senderlisten,medienwunsch} /srv/media/data/{music,hoerspiele,downloads/aurral,_slskd-downloads,aufnahmen}
+sudo chown -R 1000:1000 /srv/media
+docker network create proxy
+docker network create sofort
+```
+
+**3. Grunddienste starten**
+
+```sh
+for s in gluetun-qbittorrent sabnzbd sonarr radarr lidarr seerr jellyfin navidrome soulsync audiomuse-ai dispatcharr; do
+  docker compose --env-file .env -f stacks/$s/compose.yaml up -d
+done
+```
+
+**4. In den Oberflächen einrichten**
+
+- Prowlarr mit Sonarr, Radarr und Lidarr verbinden, Downloader eintragen
+- Bibliotheken in Jellyfin und Navidrome anlegen
+- Seerr mit Jellyfin verbinden, SoulSync mit slskd und Navidrome
+
+**5. Medienwunsch zuletzt**, weil er die API-Schlüssel aus Schritt 4 braucht:
+
+```sh
+sudo cp stacks/medienwunsch/config.example.json /srv/media/config/medienwunsch/config.json
+```
+
+Darin Adressen, Schlüssel und Benutzer eintragen. Danach:
+
+```sh
+sudo chown 10001 /srv/media/config/medienwunsch/config.json
+sudo chmod 600 /srv/media/config/medienwunsch/config.json
+docker compose --env-file .env -f stacks/medienwunsch/compose.yaml up -d --build
+```
+
+Für den Zugriff über eigene Namen: `example.com` und `192.168.1.10` suchen und durch eure Werte ersetzen.
+Proxy-Beispiel: `stacks/proxy/`. Bücher, Music Assistant und «Sofort schauen» lassen sich später dazunehmen.
 
 ## Was wir gelernt haben
 
