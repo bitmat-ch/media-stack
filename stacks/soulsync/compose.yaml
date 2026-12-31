@@ -1,0 +1,33 @@
+name: soulsync
+services:
+  soulsync:
+    image: boulderbadgedad/soulsync:3.6.9
+    container_name: soulsync
+    environment: ["PUID=${PUID}", "PGID=${PGID}", "UMASK=002", "SOULSYNC_SPOTIFY_CALLBACK_PORT=8888"]
+    ports: ["30360:8008", "8888:8888"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ${CONFIG_DIR}/soulsync/config:/app/config
+      - database:/app/data
+      - transfer:/app/Transfer
+      - logs:/app/logs
+      - scripts:/app/scripts
+      - musicvideos:/app/MusicVideos
+      - ${DATA_DIR}/_slskd-downloads:/app/downloads
+      - ${DATA_DIR}/music:/music
+      - ${DATA_DIR}/music:/data/music:ro
+      - ${DATA_DIR}/downloads:/data/downloads
+      - ${DATA_DIR}/hoerspiele:/app/audiobooks
+    networks:
+    - default
+    - proxy
+    restart: unless-stopped
+volumes:
+  database: {}
+  transfer: {}
+  logs: {}
+  scripts: {}
+  musicvideos: {}
+networks:
+  proxy:
+    external: true

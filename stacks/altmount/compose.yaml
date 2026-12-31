@@ -1,0 +1,30 @@
+name: altmount
+services:
+  altmount:
+    image: ghcr.io/kipsilabs/altmount:v0.4.0
+    container_name: altmount
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      UMASK: '002'
+      TZ: Europe/Zurich
+      PORT: '8080'
+      JWT_SECRET: ${ALTMOUNT_JWT_SECRET}
+      COOKIE_DOMAIN: localhost
+    ports:
+    - 127.0.0.1:30390:8080
+    volumes:
+    - ${CONFIG_DIR}/altmount:/config
+    - /srv/sofort:/srv/sofort:rshared
+    devices:
+    - /dev/fuse:/dev/fuse:rwm
+    cap_add:
+    - SYS_ADMIN
+    security_opt:
+    - apparmor:unconfined
+    networks: [sofort]
+    mem_limit: 2g
+    restart: unless-stopped
+networks:
+  sofort:
+    external: true

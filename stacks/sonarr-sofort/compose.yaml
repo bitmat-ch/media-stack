@@ -1,0 +1,26 @@
+name: sonarr-sofort
+services:
+  sonarr-sofort:
+    image: ghcr.io/home-operations/sonarr:4.0.20.3012
+    container_name: sonarr-sofort
+    user: ${PUID}:${PGID}
+    group_add:
+    - '${PGID}'
+    cap_drop:
+    - ALL
+    environment:
+      SONARR__APP__INSTANCENAME: Sonarr Sofort
+      SONARR__SERVER__PORT: '8989'
+      TZ: Europe/Zurich
+      UMASK: '002'
+    ports:
+    - 127.0.0.1:30392:8989
+    volumes:
+    - ${CONFIG_DIR}/sonarr-sofort:/config
+    - /srv/sofort:/srv/sofort:rslave
+    networks: [sofort]
+    mem_limit: 1g
+    restart: unless-stopped
+networks:
+  sofort:
+    external: true

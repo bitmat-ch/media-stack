@@ -1,0 +1,15 @@
+name: musicassistant
+services:
+  musicassistant:
+    image: ghcr.io/music-assistant/server:2.10.15
+    container_name: musicassistant
+    environment: [TZ=Europe/Zurich]
+    networks:
+      musicassistant-macvlan:
+        ipv4_address: 192.168.1.250
+    volumes:
+      - ${CONFIG_DIR}/musicassistant/data:/data
+    restart: unless-stopped
+networks:
+  musicassistant-macvlan:
+    external: true

@@ -1,0 +1,49 @@
+name: sonarr
+services:
+  sonarr:
+    image: ghcr.io/home-operations/sonarr:4.0.20.3012
+    container_name: sonarr
+    user: ${PUID}:${PGID}
+    cap_drop:
+    - ALL
+    environment:
+      GID: ${PGID}
+      GROUP_ID: ${PGID}
+      PGID: ${PGID}
+      PUID: ${PUID}
+      SONARR__APP__INSTANCENAME: Sonarr
+      SONARR__SERVER__PORT: '30113'
+      TZ: Europe/Zurich
+      UID: ${PUID}
+      UMASK: '002'
+      UMASK_SET: '002'
+      USER_ID: ${PUID}
+    ports:
+    - 30113:30113
+    volumes:
+    - ${CONFIG_DIR}/sonarr:/config
+    - ${DATA_DIR}:/data
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_interval: 2s
+      start_period: 15s
+      test:
+      - CMD
+      - curl
+      - --request
+      - GET
+      - --silent
+      - --output
+      - /dev/null
+      - --show-error
+      - --fail
+      - http://127.0.0.1:30113/ping
+      timeout: 5s
+    networks:
+    - default
+    - proxy
+    restart: unless-stopped
+networks:
+  proxy:
+    external: true

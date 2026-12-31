@@ -1,0 +1,33 @@
+# Beispiel: nur die Routen, die der Media Stack braucht. TLS und Anmeldung nach eurem Geschmack.
+# Caddy muss im Docker-Netz «proxy» hängen.
+
+musik.example.com {
+	handle /entdecken/* {
+		reverse_proxy medienwunsch:8000
+	}
+	handle /wunsch {
+		reverse_proxy medienwunsch:8000
+	}
+	handle {
+		reverse_proxy navidrome:30043
+	}
+}
+
+filme.example.com {
+	# /filme/… ist die Entdecken-Seite in Jellyfin
+	handle /filme/* {
+		reverse_proxy medienwunsch:8000
+	}
+	handle {
+		reverse_proxy jellyfin:8096
+	}
+}
+
+buecher.example.com {
+	handle /buecher/* {
+		reverse_proxy medienwunsch:8000
+	}
+	handle {
+		reverse_proxy audiobookshelf:80
+	}
+}

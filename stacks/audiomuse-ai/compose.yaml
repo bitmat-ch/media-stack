@@ -1,0 +1,174 @@
+name: audiomuse-ai
+services:
+  flask:
+    image: ghcr.io/neptunehub/audiomuse-ai:3.8.0
+    container_name: audiomuse-ai-flask
+    user: ${PUID}:${PGID}
+    cap_drop:
+    - ALL
+    environment:
+      GID: ${PGID}
+      GROUP_ID: ${PGID}
+      PGID: ${PGID}
+      POSTGRES_DB: audiomuse
+      POSTGRES_HOST: postgres
+      POSTGRES_PASSWORD: ${AUDIOMUSE_DB_PASSWORD}
+      POSTGRES_PORT: '5432'
+      POSTGRES_USER: audiomuse
+      PUID: ${PUID}
+      REDIS_URL: redis://:${AUDIOMUSE_REDIS_PASSWORD}@redis:6379/0
+      SERVICE_TYPE: flask
+      TEMP_DIR: /app/temp_audio
+      TZ: Europe/Zurich
+      UID: ${PUID}
+      UMASK: '002'
+      UMASK_SET: '002'
+      USER_ID: ${PUID}
+    ports:
+    - 30431:8000
+    volumes:
+    - ${CONFIG_DIR}/audiomuse-ai/temp_audio:/app/temp_audio
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_interval: 2s
+      start_period: 15s
+      test:
+      - CMD
+      - curl
+      - --request
+      - GET
+      - --silent
+      - --output
+      - /dev/null
+      - --show-error
+      - --fail
+      - http://127.0.0.1:8000/api/health
+      timeout: 5s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+    - default
+    - proxy
+    restart: unless-stopped
+  postgres:
+    image: postgres:18.7-trixie
+    container_name: audiomuse-ai-postgres
+    user: 999:999
+    cap_drop:
+    - ALL
+    shm_size: 256M
+    environment:
+      GID: ${PGID}
+      GROUP_ID: ${PGID}
+      PGDATA: /var/lib/postgresql/18/docker
+      PGID: ${PGID}
+      PGPORT: '5432'
+      POSTGRES_DB: audiomuse
+      POSTGRES_PASSWORD: ${AUDIOMUSE_DB_PASSWORD}
+      POSTGRES_USER: audiomuse
+      PUID: ${PUID}
+      TZ: Europe/Zurich
+      UID: ${PUID}
+      UMASK: '002'
+      UMASK_SET: '002'
+      USER_ID: ${PUID}
+    volumes:
+    - pgdata:/var/lib/postgresql
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_interval: 2s
+      start_period: 15s
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -p
+      - '5432'
+      - -U
+      - audiomuse
+      - -d
+      - audiomuse
+      timeout: 5s
+    restart: unless-stopped
+  redis:
+    image: valkey/valkey:9.2.1
+    container_name: audiomuse-ai-redis
+    user: ${PUID}:${PGID}
+    cap_drop:
+    - ALL
+    command:
+    - --port
+    - '6379'
+    - --requirepass
+    - ${AUDIOMUSE_REDIS_PASSWORD}
+    environment:
+      GID: ${PGID}
+      GROUP_ID: ${PGID}
+      PGID: ${PGID}
+      PUID: ${PUID}
+      REDIS_PASSWORD: ${AUDIOMUSE_REDIS_PASSWORD}
+      TZ: Europe/Zurich
+      UID: ${PUID}
+      UMASK: '002'
+      UMASK_SET: '002'
+      USER_ID: ${PUID}
+    volumes:
+    - redis-data:/data
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_interval: 2s
+      start_period: 15s
+      test:
+      - CMD-SHELL
+      - redis-cli -h 127.0.0.1 -p 6379 -a "$$REDIS_PASSWORD" ping | grep -q PONG
+      timeout: 5s
+    restart: unless-stopped
+  worker:
+    image: ghcr.io/neptunehub/audiomuse-ai:3.8.0
+    container_name: audiomuse-ai-worker
+    mem_limit: 6g
+    user: ${PUID}:${PGID}
+    cap_drop:
+    - ALL
+    environment:
+      GID: ${PGID}
+      GROUP_ID: ${PGID}
+      PGID: ${PGID}
+      POSTGRES_DB: audiomuse
+      POSTGRES_HOST: postgres
+      POSTGRES_PASSWORD: ${AUDIOMUSE_DB_PASSWORD}
+      POSTGRES_PORT: '5432'
+      POSTGRES_USER: audiomuse
+      PUID: ${PUID}
+      REDIS_URL: redis://:${AUDIOMUSE_REDIS_PASSWORD}@redis:6379/0
+      SERVICE_TYPE: worker
+      TEMP_DIR: /app/temp_audio
+      TZ: Europe/Zurich
+      UID: ${PUID}
+      UMASK: '002'
+      UMASK_SET: '002'
+      USER_ID: ${PUID}
+      USE_GPU_CLUSTERING: 'false'
+    volumes:
+    - ${CONFIG_DIR}/audiomuse-ai/temp_audio:/app/temp_audio
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  pgdata:
+  redis-data: {}
+networks:
+  proxy:
+    external: true

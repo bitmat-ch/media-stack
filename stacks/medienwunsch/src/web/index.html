@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Entdecken">
+<meta name="theme-color" content="#111318">
+<link rel="apple-touch-icon" href="/app/icon.jpg">
+<link rel="manifest" href="/app/manifest.json">
+<title>Entdecken</title>
+<style>
+:root {
+  --bg: #f6f6f8; --fl: #ffffff; --fl2: #ececf1; --tx: #15161a; --tx2: #6b6e78;
+  --ak: #6d4aff; --ak-tx: #ffffff; --ok: #1f9d55; --warte: #c27a00; --linie: rgba(0,0,0,.08);
+  --schatten: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111318; --fl: #1b1e25; --fl2: #262a33; --tx: #f1f2f5; --tx2: #9aa0ad;
+          --ak: #8c73ff; --ok: #4cc38a; --warte: #f0b44c; --linie: rgba(255,255,255,.08);
+          --schatten: 0 1px 2px rgba(0,0,0,.4); }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--tx);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+img { display: block; }
+header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; display: flex; gap: 10px; align-items: center; }
+#zurueck { width: 36px; height: 36px; border-radius: 18px; background: var(--fl2); font-size: 20px; flex: none; }
+#zurueck[hidden] { display: none; }
+#suche { flex: 1; min-width: 0; height: 38px; border-radius: 12px; border: 0; padding: 0 14px;
+  background: var(--fl2); color: var(--tx); font-size: 16px; outline: none; }
+main { padding: 4px 16px 24px; max-width: 760px; margin: 0 auto; }
+h1 { font-size: 28px; margin: 8px 0 4px; letter-spacing: -.02em; }
+h2 { font-size: 20px; margin: 26px 0 10px; letter-spacing: -.01em; }
+.leise { color: var(--tx2); font-size: 14px; }
+.karte { background: var(--fl); border-radius: 18px; padding: 14px; box-shadow: var(--schatten); }
+.knoepfe { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.knopf { height: 38px; padding: 0 16px; border-radius: 19px; background: var(--fl2); font-weight: 600; font-size: 15px; }
+.knopf.haupt { background: var(--ak); color: var(--ak-tx); }
+.zeile { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linie); }
+.zeile:last-child { border-bottom: 0; }
+.zeile .bild { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--fl2); flex: none; }
+.zeile .text { flex: 1; min-width: 0; cursor: pointer; }
+.zeile .titel, .zeile .unter { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zeile .titel { font-weight: 600; }
+.zeile .unter { color: var(--tx2); font-size: 14px; }
+.zeile.spielt .titel { color: var(--ak); }
+.zeile.stumm { opacity: .45; }
+.status { flex: none; min-width: 40px; height: 32px; border-radius: 16px; font-size: 14px; font-weight: 600; padding: 0 10px; }
+.status.neu { background: var(--ak); color: var(--ak-tx); }
+.status.bibliothek { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.status.angefragt { color: var(--warte); background: color-mix(in srgb, var(--warte) 14%, transparent); }
+.gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+.kachel { cursor: pointer; min-width: 0; }
+.kachel img { width: 100%; aspect-ratio: 1; border-radius: 12px; object-fit: cover; background: var(--fl2); }
+.kachel .titel { font-weight: 600; font-size: 14px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.band { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.band::-webkit-scrollbar { display: none; }
+.band .kachel { width: 104px; flex: none; text-align: center; }
+.band .kachel img { border-radius: 50%; }
+.band.eckig .kachel { width: 130px; text-align: left; }
+.band.eckig .kachel img { border-radius: 12px; }
+.kachel.spielt .titel { color: var(--ak); }
+.unterzeile { color: var(--tx2); font-size: 13px; margin: -6px 0 10px; }
+.kopf { display: flex; gap: 16px; align-items: flex-end; margin-top: 6px; }
+.kopf img { width: 132px; height: 132px; border-radius: 14px; object-fit: cover; background: var(--fl2); flex: none; box-shadow: var(--schatten); }
+.kopf.rund img { border-radius: 50%; }
+.kopf h1 { font-size: 24px; margin: 0 0 4px; }
+.jetzt { display: flex; gap: 14px; align-items: center; }
+.jetzt img { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; background: var(--fl2); flex: none; }
+.leer { color: var(--tx2); padding: 30px 0; text-align: center; }
+.laden { color: var(--tx2); padding: 40px 0; text-align: center; }
+#spieler { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 10;
+  background: var(--fl); border-radius: 18px; box-shadow: 0 8px 30px rgba(0,0,0,.25); overflow: hidden; max-width: 744px; margin: 0 auto; }
+#spieler[hidden] { display: none; }
+#fortschritt { height: 3px; background: var(--fl2); }
+#fortschritt div { height: 100%; width: 0; background: var(--ak); }
+#spieler .innen { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+#sp-bild { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: var(--fl2); flex: none; }
+#sp-text { flex: 1; min-width: 0; }
+#sp-titel, #sp-unter { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sp-titel { font-weight: 600; font-size: 15px; }
+#sp-unter { color: var(--tx2); font-size: 13px; cursor: pointer; }
+.rund-knopf { width: 40px; height: 40px; border-radius: 20px; font-size: 18px; flex: none; display: grid; place-items: center; }
+#sp-play { background: var(--ak); color: var(--ak-tx); }
+#hinweis { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom));
+  background: var(--tx); color: var(--bg); padding: 10px 16px; border-radius: 14px; font-size: 14px; z-index: 20;
+  max-width: calc(100% - 32px); opacity: 0; transition: opacity .2s; pointer-events: none; }
+#hinweis.da { opacity: 1; }
+.anmelden { max-width: 420px; margin: 40px auto; }
+.anmelden input { width: 100%; height: 44px; border-radius: 12px; border: 1px solid var(--linie); background: var(--fl);
+  color: var(--tx); padding: 0 12px; font-size: 16px; margin: 12px 0; }
+.typ { font-size: 11px; font-weight: 700; color: var(--tx2); text-transform: uppercase; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+<header>
+  <button id="zurueck" hidden aria-label="Zurück">‹</button>
+  <input id="suche" type="search" placeholder="Künstler, Song, Genre oder Stimmung" enterkeyhint="search" autocomplete="off">
+</header>
+<main id="ansicht"><div class="laden">Lädt …</div></main>
+<div id="spieler" hidden>
+  <div id="fortschritt"><div></div></div>
+  <div class="innen">
+    <img id="sp-bild" alt="">
+    <div id="sp-text"><div id="sp-titel"></div><div id="sp-unter"></div></div>
+    <button id="sp-wunsch" class="status"></button>
+    <button id="sp-sender" class="rund-knopf" aria-label="Sender ab diesem Song">📻</button>
+    <button id="sp-play" class="rund-knopf" aria-label="Abspielen">▶</button>
+    <button id="sp-weiter" class="rund-knopf" aria-label="Nächster">⏭</button>
+  </div>
+</div>
+<div id="hinweis"></div>
+<audio id="audio" preload="auto" playsinline></audio>
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const ansicht = $("#ansicht"), audio = $("#audio");
+const LEERBILD = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#8884"/></svg>');
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function lies(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function schreib(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let token = lies("mw_token") || (document.cookie.match(/(?:^|; )mw_token=([^;]+)/) || [])[1] || "";
+if (location.hash.startsWith("#t=")) {
+  token = decodeURIComponent(location.hash.slice(3));
+  history.replaceState(null, "", "/app#/");
+}
+function tokenSetzen(t) {
+  token = t.trim();
+  schreib("mw_token", token);
+  document.cookie = "mw_token=" + encodeURIComponent(token) + "; path=/; max-age=31536000; SameSite=Strict";
+}
+if (token) tokenSetzen(token);
+
+async function api(pfad, optionen = {}) {
+  const r = await fetch(pfad, { ...optionen, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" } });
+  if (r.status === 401) { anmelden(); throw new Error("abgemeldet"); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok && r.status !== 202) throw new Error(d.meldung || "Fehler " + r.status);
+  return d;
+}
+
+function anmelden() {
+  $("#suche").hidden = true;
+  ansicht.innerHTML = `<div class="anmelden karte"><h2 style="margin-top:0">Anmelden</h2>
+    <div class="leise">Öffne den persönlichen Link, den du bekommen hast, oder füge dein Token hier ein.</div>
+    <input id="tok" type="password" placeholder="Token" autocomplete="off">
+    <button class="knopf haupt" id="tok-ok">Weiter</button></div>`;
+  $("#tok-ok").onclick = () => { tokenSetzen($("#tok").value); $("#suche").hidden = false; location.hash = "#/"; route(); };
+}
+
+let hinweisZeit;
+function hinweis(text) {
+  const h = $("#hinweis"); h.textContent = text; h.classList.add("da");
+  clearTimeout(hinweisZeit); hinweisZeit = setTimeout(() => h.classList.remove("da"), 3200);
+}
+
+let liste = [], pos = -1;
+let frei = false;
+function freischalten() {
+  if (frei) return; frei = true;
+  const n = 4410, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  s(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); s(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true); s(36, "data"); v.setUint32(40, n * 2, true);
+  if (!audio.src) { audio.src = URL.createObjectURL(new Blob([buf], { type: "audio/wav" })); audio.play().catch(() => {}); }
+}
+document.addEventListener("touchend", freischalten, { once: true, capture: true });
+document.addEventListener("click", freischalten, { once: true, capture: true });
+
+function quelle(s) {
+  if (s.typ === "bibliothek" && s.navidrome_id) return "/entdecken/stream/" + encodeURIComponent(s.navidrome_id);
+  return s.vorschau || null;
+}
+function spielen(neueListe, i) {
+  liste = neueListe; pos = i - 1; weiter();
+}
+function weiter() {
+  for (let i = pos + 1; i < liste.length; i++) {
+    const src = quelle(liste[i]);
+    if (!src) continue;
+    pos = i; audio.src = src;
+    audio.play().catch(() => hinweis("Tippe auf ▶ zum Abspielen."));
+    spielerZeigen(); markieren(); return;
+  }
+  audio.pause(); hinweis("Ende der Liste.");
+}
+function zurueckSpringen() {
+  if (audio.currentTime > 3 || pos <= 0) { audio.currentTime = 0; return; }
+  for (let i = pos - 1; i >= 0; i--) if (quelle(liste[i])) { pos = i - 1; return weiter(); }
+}
+audio.addEventListener("ended", () => { if (!audio.src.startsWith("blob:")) weiter(); });
+audio.addEventListener("error", () => { if (pos >= 0 && audio.src && !audio.src.startsWith("blob:")) { hinweis("Nicht abspielbar, nächster Song."); weiter(); } });
+audio.addEventListener("timeupdate", () => {
+  $("#fortschritt div").style.width = audio.duration ? (100 * audio.currentTime / audio.duration) + "%" : "0";
+});
+audio.addEventListener("play", () => { $("#sp-play").textContent = "❚❚"; });
+audio.addEventListener("pause", () => { $("#sp-play").textContent = "▶"; });
+
+function aktuell() { return pos >= 0 ? liste[pos] : null; }
+function spielerZeigen() {
+  const s = aktuell(); if (!s) return;
+  $("#spieler").hidden = false;
+  $("#sp-bild").src = s.bild || LEERBILD;
+  $("#sp-titel").textContent = s.titel;
+  $("#sp-unter").textContent = (s.typ === "vorschau" ? "Vorschau · " : "") + s.kuenstler;
+  statusKnopf($("#sp-wunsch"), s, true);
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: s.titel, artist: s.kuenstler, album: s.album || "",
+      artwork: s.bild ? [{ src: new URL(s.bild_gross || s.bild, location.href).href, sizes: "500x500" }] : [] });
+  }
+}
+if ("mediaSession" in navigator) {
+  navigator.mediaSession.setActionHandler("play", () => audio.play());
+  navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+  navigator.mediaSession.setActionHandler("nexttrack", weiter);
+  navigator.mediaSession.setActionHandler("previoustrack", zurueckSpringen);
+}
+$("#sp-play").onclick = () => (audio.paused ? audio.play() : audio.pause());
+$("#sp-weiter").onclick = weiter;
+$("#sp-unter").onclick = () => { const s = aktuell(); if (s && s.kuenstler_id) location.hash = "#/kuenstler/" + s.kuenstler_id; };
+$("#sp-sender").onclick = () => {
+  const s = aktuell(); if (!s) return;
+  location.hash = s.deezer_id ? "#/sender/song/" + s.deezer_id : "#/sender/navidrome/" + s.navidrome_id;
+};
+
+const STATUS_TEXT = { neu: "+ Wunsch", bibliothek: "✓", angefragt: "⏳" };
+const STATUS_TITEL = { neu: "Wünschen", bibliothek: "In deiner Bibliothek", angefragt: "Gewünscht, kommt bald" };
+function statusKnopf(knopf, s, kurz = false) {
+  knopf.className = "status " + s.status;
+  knopf.textContent = kurz && s.status === "neu" ? "+" : STATUS_TEXT[s.status] || "";
+  knopf.title = STATUS_TITEL[s.status] || "";
+  knopf.hidden = !s.deezer_id && s.status !== "bibliothek";
+  knopf.onclick = (e) => { e.stopPropagation(); if (s.status === "neu") wuenschen(s); else hinweis(STATUS_TITEL[s.status]); };
+}
+async function wuenschen(s) {
+  s.status = "angefragt"; alleKnoepfeAktualisieren(s);
+  try {
+    const r = await api("/entdecken/wunsch", { method: "POST", body: JSON.stringify({ deezer_id: s.deezer_id }) });
+    s.status = r.status === "gefunden" ? "bibliothek" : r.status === "angefragt" ? "angefragt" : "neu";
+    hinweis(r.status === "angefragt" ? "Gewünscht: kommt in ein paar Minuten in die Bibliothek."
+          : r.status === "gefunden" ? "Hast du schon." : (r.meldung || "Nicht gefunden."));
+  } catch (e) { s.status = "neu"; hinweis(e.message); }
+  alleKnoepfeAktualisieren(s);
+}
+function alleKnoepfeAktualisieren(s) {
+  document.querySelectorAll(".zeile").forEach((z) => { if (z._song === s) statusKnopf($(".status", z), s); });
+  if (aktuell() === s) statusKnopf($("#sp-wunsch"), s, true);
+}
+function markieren() {
+  const s = aktuell();
+  document.querySelectorAll(".zeile, .kachel").forEach((z) => z.classList.toggle("spielt", !!z._song && z._song === s));
+}
+
+function songListe(songs, mitAlbum = true) {
+  const box = document.createElement("div"); box.className = "karte"; box.style.padding = "4px 14px";
+  if (!songs.length) { box.innerHTML = '<div class="leer">Nichts gefunden.</div>'; return box; }
+  songs.forEach((s, i) => {
+    const z = document.createElement("div"); z.className = "zeile" + (quelle(s) ? "" : " stumm"); z._song = s;
+    const unter = [s.kuenstler, mitAlbum ? s.album : null].filter(Boolean).join(" · ");
+    z.innerHTML = `<img class="bild" loading="lazy" alt="" src="${esc(s.bild || LEERBILD)}">
+      <div class="text"><div class="titel">${esc(s.titel)}</div><div class="unter">${s.typ === "bibliothek" ? "" : "▶ 30 s · "}${esc(unter)}</div></div>
+      <button class="status"></button>`;
+    statusKnopf($(".status", z), s);
+    $(".text", z).onclick = () => (quelle(s) ? spielen(songs, i) : hinweis("Keine Vorschau vorhanden."));
+    $(".bild", z).onclick = () => { if (s.kuenstler_id) location.hash = "#/kuenstler/" + s.kuenstler_id; };
+    box.appendChild(z);
+  });
+  return box;
+}
+function kacheln(eintraege, klasse, aufKlick, unter) {
+  const box = document.createElement("div"); box.className = klasse;
+  eintraege.forEach((e) => {
+    const k = document.createElement("div"); k.className = "kachel";
+    k.innerHTML = `<img loading="lazy" alt="" src="${esc(e.bild || LEERBILD)}"><div class="titel">${esc(e.titel || e.name)}</div>
+      <div class="leise">${esc(unter(e))}</div>`;
+    k.onclick = () => aufKlick(e); box.appendChild(k);
+  });
+  return box;
+}
+const kuenstlerBand = (liste) => kacheln(liste, "band", (a) => (location.hash = "#/kuenstler/" + a.id),
+  (a) => (a.in_bibliothek ? a.in_bibliothek + " bei dir" : ""));
+const albumGitter = (liste) => kacheln(liste, "gitter", (a) => (location.hash = "#/album/" + a.id),
+  (a) => [a.jahr, { album: "Album", single: "Single", ep: "EP", compile: "Sammlung" }[a.typ]].filter(Boolean).join(" · "));
+function abschnitt(titel, inhalt, unter, aufTitel) {
+  const f = document.createDocumentFragment();
+  const h = document.createElement("h2"); h.textContent = titel; f.appendChild(h);
+  if (aufTitel) { h.style.cursor = "pointer"; h.onclick = aufTitel; }
+  if (unter) { const u = document.createElement("div"); u.className = "unterzeile"; u.textContent = unter; f.appendChild(u); }
+  f.appendChild(inhalt); return f;
+}
+const DATUM = (iso) => (iso && iso.length >= 10 ? iso.slice(8, 10) + "." + iso.slice(5, 7) + "." : "");
+const TYP = { album: "Album", single: "Single", ep: "EP", compile: "Sammlung" };
+const neueAlbenBand = (liste) => kacheln(liste, "band eckig", (a) => (location.hash = "#/album/" + a.id),
+  (a) => [a.vorhanden ? "✓" : "", a.kuenstler, TYP[a.typ], DATUM(a.jahr_datum)].filter(Boolean).join(" · "));
+function songBand(songs) {
+  const box = kacheln(songs, "band eckig", () => {}, (s) => s.kuenstler);
+  [...box.children].forEach((k, i) => { k._song = songs[i]; k.onclick = () => spielen(songs, i); });
+  return box;
+}
+
+async function startseite() {
+  ansicht.innerHTML = '<div class="laden">Lädt …</div>';
+  const [j, w, r] = await Promise.all([api("/entdecken/jetzt").catch(() => null), api("/wuensche").catch(() => ({ wuensche: [] })),
+    api("/entdecken/reihen").catch(() => ({ reihen: [] }))]);
+  ansicht.innerHTML = "";
+  const h = document.createElement("h1"); h.textContent = "Entdecken"; ansicht.appendChild(h);
+  if (j && j.song) {
+    const s = j.song, k = document.createElement("div"); k.className = "karte";
+    k.innerHTML = `<div class="typ">${j.quelle === "laeuft" ? "Läuft gerade" : "Zuletzt gehört"}</div>
+      <div class="jetzt" style="margin-top:8px"><img alt="" src="${esc(s.bild || LEERBILD)}">
+      <div style="min-width:0"><div class="titel" style="font-weight:700;font-size:18px">${esc(s.titel)}</div>
+      <div class="leise">${esc(s.kuenstler)}</div></div></div>
+      <div class="knoepfe"><button class="knopf haupt" id="j-sender">📻 Sender starten</button>
+      ${s.kuenstler_id ? '<button class="knopf" id="j-kuenstler">Künstler entdecken</button>' : ""}</div>`;
+    ansicht.appendChild(k);
+    $("#j-sender").onclick = () => (location.hash = "#/sender/navidrome/" + s.navidrome_id);
+    if (s.kuenstler_id) $("#j-kuenstler").onclick = () => (location.hash = "#/kuenstler/" + s.kuenstler_id);
+  }
+  (r.reihen || []).forEach((x) => {
+    if (x.typ === "alben") ansicht.appendChild(abschnitt(x.titel, neueAlbenBand(x.alben), x.untertitel));
+    else ansicht.appendChild(abschnitt(x.titel, songBand(x.songs), null,
+      x.kuenstler_id ? () => (location.hash = "#/kuenstler/" + x.kuenstler_id) : null));
+  });
+  const wl = (w.wuensche || []).slice(0, 10);
+  if (wl.length) {
+    const box = document.createElement("div"); box.className = "karte"; box.style.padding = "4px 14px";
+    const NAME = { angefragt: "⏳ kommt bald", geliefert: "✓ da", gefunden: "✓ hattest du schon", nicht_gefunden: "– nicht gefunden" };
+    const abspielbar = wl.filter((x) => x.song_id && (x.status === "geliefert" || x.status === "gefunden"))
+      .map((x) => ({ typ: "bibliothek", status: "bibliothek", titel: x.titel, kuenstler: x.kuenstler,
+                     navidrome_id: x.song_id, bild: "/entdecken/cover/mf-" + x.song_id }));
+    wl.forEach((x) => {
+      const z = document.createElement("div"); z.className = "zeile";
+      const i = abspielbar.findIndex((s) => s.navidrome_id === x.song_id);
+      if (i >= 0) z._song = abspielbar[i];
+      z.innerHTML = `${i >= 0 ? `<img class="bild" alt="" src="${esc(abspielbar[i].bild)}">` : ""}
+        <div class="text"><div class="titel">${esc(x.titel)}</div><div class="unter">${esc(x.kuenstler)}</div></div>
+        <div class="leise">${i >= 0 ? "▶" : esc(NAME[x.status] || x.status)}</div>`;
+      if (i >= 0) z.onclick = () => spielen(abspielbar, i);
+      box.appendChild(z);
+    });
+    ansicht.appendChild(abschnitt("Deine letzten Wünsche", box));
+  }
+}
+
+async function suchseite(q) {
+  $("#suche").value = q;
+  ansicht.innerHTML = '<div class="laden">Sucht …</div>';
+  const d = await api("/entdecken/suche?q=" + encodeURIComponent(q));
+  ansicht.innerHTML = "";
+  (d.abschnitte || []).forEach((a) => {
+    const liste = songListe(a.songs.slice(0, 10));
+    const alle = document.createElement("button"); alle.className = "knopf"; alle.textContent = "▶ Alle abspielen";
+    alle.style.margin = "0 0 10px"; alle.onclick = () => spielen(a.songs, 0);
+    const f = document.createDocumentFragment(); f.appendChild(alle); f.appendChild(liste);
+    ansicht.appendChild(abschnitt(a.titel, f, a.untertitel));
+  });
+  if (d.kuenstler.length) ansicht.appendChild(abschnitt("Künstler", kuenstlerBand(d.kuenstler)));
+  if (d.songs.length || !(d.abschnitte || []).length) ansicht.appendChild(abschnitt("Songs", songListe(d.songs)));
+  if (d.alben.length) ansicht.appendChild(abschnitt("Alben", albumGitter(d.alben)));
+}
+
+async function kuenstlerseite(id) {
+  ansicht.innerHTML = '<div class="laden">Lädt …</div>';
+  const d = await api("/entdecken/kuenstler/" + id), k = d.kuenstler;
+  ansicht.innerHTML = `<div class="kopf rund"><img alt="" src="${esc(k.bild_gross || k.bild || LEERBILD)}">
+    <div><h1>${esc(k.name)}</h1><div class="leise">${k.fans ? Number(k.fans).toLocaleString("de-CH") + " Fans · " : ""}${k.alben_anzahl || 0} Alben</div>
+    <div class="leise">${k.in_bibliothek ? k.in_bibliothek + (k.in_bibliothek === 1 ? " Song" : " Songs") + " in deiner Bibliothek" : "Noch nichts in deiner Bibliothek"}</div></div></div>
+    <div class="knoepfe"><button class="knopf haupt" id="k-top">▶ Reinhören</button><button class="knopf" id="k-sender">📻 Sender</button></div>`;
+  $("#k-top").onclick = () => spielen(d.top, 0);
+  $("#k-sender").onclick = () => (location.hash = "#/sender/kuenstler/" + id);
+  ansicht.appendChild(abschnitt("Beliebte Songs", songListe(d.top)));
+  if (d.alben.length) ansicht.appendChild(abschnitt("Alben und Singles", albumGitter(d.alben)));
+  if (d.aehnlich.length) ansicht.appendChild(abschnitt("Ähnliche Künstler", kuenstlerBand(d.aehnlich)));
+}
+
+async function albumseite(id) {
+  ansicht.innerHTML = '<div class="laden">Lädt …</div>';
+  const d = await api("/entdecken/album/" + id), a = d.album, fehlt = a.anzahl - a.in_bibliothek;
+  ansicht.innerHTML = `<div class="kopf"><img alt="" src="${esc(a.bild_gross || a.bild || LEERBILD)}">
+    <div style="min-width:0"><h1>${esc(a.titel)}</h1><div class="leise" id="a-kuenstler" style="cursor:pointer">${esc(a.kuenstler)}</div>
+    <div class="leise">${[a.jahr, a.anzahl + " Songs", a.in_bibliothek ? a.in_bibliothek + " bei dir" : ""].filter(Boolean).join(" · ")}</div></div></div>
+    <div class="knoepfe"><button class="knopf haupt" id="a-play">▶ Reinhören</button>
+    ${fehlt > 0 ? `<button class="knopf" id="a-wunsch">+ Album wünschen (${fehlt})</button>` : '<span class="knopf status bibliothek" style="display:grid;place-items:center">✓ komplett bei dir</span>'}</div>`;
+  $("#a-play").onclick = () => spielen(d.songs, 0);
+  $("#a-kuenstler").onclick = () => { if (a.kuenstler_id) location.hash = "#/kuenstler/" + a.kuenstler_id; };
+  if (fehlt > 0) $("#a-wunsch").onclick = async (e) => {
+    e.target.disabled = true;
+    try {
+      const r = await api("/entdecken/wunsch", { method: "POST", body: JSON.stringify({ album_id: Number(id) }) });
+      hinweis(r.meldung); d.songs.forEach((s) => { if (s.status === "neu") { s.status = "angefragt"; alleKnoepfeAktualisieren(s); } });
+      e.target.textContent = "⏳ gewünscht";
+    } catch (err) { e.target.disabled = false; hinweis(err.message); }
+  };
+  ansicht.appendChild(abschnitt("Songs", songListe(d.songs, false)));
+}
+
+async function senderseite(art, id) {
+  ansicht.innerHTML = '<div class="laden">Sender wird gemischt …</div>';
+  const param = { kuenstler: "kuenstler", song: "song", navidrome: "navidrome" }[art];
+  const d = await api(`/entdecken/sender?${param}=${encodeURIComponent(id)}&anzahl=30`);
+  ansicht.innerHTML = `<h1>${esc(d.sender.name)}</h1>
+    <div class="leise">Neue Songs als 30-Sekunden-Vorschau, gemischt mit passenden Songs aus deiner Bibliothek.</div>
+    <div class="knoepfe"><button class="knopf haupt" id="s-play">▶ Sender abspielen</button><button class="knopf" id="s-neu">↻ Neu mischen</button></div>`;
+  $("#s-play").onclick = () => spielen(d.songs, 0);
+  $("#s-neu").onclick = () => senderseite(art, id);
+  ansicht.appendChild(abschnitt("Songs", songListe(d.songs)));
+  spielen(d.songs, 0);
+}
+
+async function route() {
+  if (!token) return anmelden();
+  const teile = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  $("#zurueck").hidden = !teile[0];
+  window.scrollTo(0, 0);
+  try {
+    if (teile[0] === "suche" && teile[1]) await suchseite(teile[1]);
+    else if (teile[0] === "kuenstler" && teile[1]) await kuenstlerseite(teile[1]);
+    else if (teile[0] === "album" && teile[1]) await albumseite(teile[1]);
+    else if (teile[0] === "sender" && teile[2]) await senderseite(teile[1], teile[2]);
+    else { $("#suche").value = ""; await startseite(); }
+  } catch (e) {
+    if (e.message !== "abgemeldet") ansicht.innerHTML = `<div class="leer">${esc(e.message)}</div>`;
+  }
+  markieren();
+}
+window.addEventListener("hashchange", route);
+$("#zurueck").onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/"));
+$("#suche").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.value.trim()) { location.hash = "#/suche/" + encodeURIComponent(e.target.value.trim()); e.target.blur(); }
+});
+route();
+</script>
+</body>
+</html>

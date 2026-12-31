@@ -1,0 +1,11 @@
+name: volumenormalizer
+services:
+  volume-normalizer:
+    image: pjmeca/volume-normalizer:1.4.0
+    container_name: volume-normalizer
+    environment: [TZ=Europe/Zurich, "CRON_SCHEDULE=30 5 * * *", ADDITIONAL_ARGS=-S]
+    volumes:
+      - ${DATA_DIR}/music:/mnt/music
+      - ${DATA_DIR}/hoerspiele:/mnt/hoerspiele
+      - /etc/localtime:/etc/localtime:ro
+    restart: unless-stopped

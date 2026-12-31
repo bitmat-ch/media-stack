@@ -1,0 +1,42 @@
+name: seerr
+services:
+  seerr:
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    container_name: seerr
+    user: ${PUID}:${PGID}
+    cap_drop:
+    - ALL
+    environment:
+      GID: ${PGID}
+      GROUP_ID: ${PGID}
+      PGID: ${PGID}
+      PORT: '30357'
+      PUID: ${PUID}
+      TZ: Europe/Zurich
+      UID: ${PUID}
+      UMASK: '002'
+      UMASK_SET: '002'
+      USER_ID: ${PUID}
+    ports:
+    - 30357:30357
+    volumes:
+    - ${CONFIG_DIR}/seerr:/app/config
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_interval: 2s
+      start_period: 15s
+      test:
+      - CMD
+      - wget
+      - --quiet
+      - --spider
+      - http://127.0.0.1:30357/api/v1/status
+      timeout: 5s
+    networks:
+    - default
+    - proxy
+    restart: unless-stopped
+networks:
+  proxy:
+    external: true

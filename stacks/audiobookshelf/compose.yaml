@@ -1,0 +1,29 @@
+name: audiobookshelf
+services:
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:2.38.0
+    container_name: audiobookshelf
+    user: ${PUID}:${PGID}
+    environment:
+      TZ: Europe/Zurich
+    ports:
+    - 30383:80
+    volumes:
+    - ${CONFIG_DIR}/audiobookshelf/config:/config
+    - ${CONFIG_DIR}/audiobookshelf/metadata:/metadata
+    - ${DATA_DIR}/hoerbuecher:/audiobooks
+    - ${DATA_DIR}/ebooks:/ebooks
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+    - default
+    - proxy
+    restart: unless-stopped
+networks:
+  proxy:
+    external: true

@@ -1,0 +1,17 @@
+name: radarr
+services:
+  radarr:
+    image: lscr.io/linuxserver/radarr:6.4.4.10685-ls317
+    container_name: radarr
+    environment: ["PUID=${PUID}", "PGID=${PGID}", "UMASK=002", "TZ=Europe/Zurich"]
+    ports: ["7878:7878"]
+    volumes:
+      - ${CONFIG_DIR}/radarr:/config
+      - ${DATA_DIR}:/data
+    networks:
+    - default
+    - proxy
+    restart: unless-stopped
+networks:
+  proxy:
+    external: true

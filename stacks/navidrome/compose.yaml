@@ -1,0 +1,51 @@
+name: navidrome
+services:
+  navidrome:
+    image: deluan/navidrome:0.66.0
+    container_name: navidrome
+    user: ${PUID}:${PGID}
+    cap_drop:
+    - ALL
+    environment:
+      GID: ${PGID}
+      GROUP_ID: ${PGID}
+      ND_AGENTS: audiomuseai,deezer
+      ND_DATAFOLDER: /data
+      ND_LYRICSPRIORITY: nd-lyrics
+      ND_MUSICFOLDER: /music
+      ND_PORT: '30043'
+      ND_UIWELCOMEMESSAGE: Welcome to Navidrome
+      PGID: ${PGID}
+      PUID: ${PUID}
+      TZ: Etc/UTC
+      UID: ${PUID}
+      UMASK: '002'
+      UMASK_SET: '002'
+      USER_ID: ${PUID}
+    ports:
+    - 30043:30043
+    volumes:
+    - ${CONFIG_DIR}/navidrome/data:/data
+    - ${DATA_DIR}/downloads/aurral:/data/downloads/aurral
+    - ${CONFIG_DIR}/navidrome/plugins:/data/plugins
+    - ${DATA_DIR}/music:/music
+    - ${DATA_DIR}/hoerspiele:/hoerspiele
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_interval: 2s
+      start_period: 15s
+      test:
+      - CMD
+      - wget
+      - --quiet
+      - --spider
+      - http://127.0.0.1:30043/ping
+      timeout: 5s
+    networks:
+      default: {}
+      proxy: {}
+    restart: unless-stopped
+networks:
+  proxy:
+    external: true

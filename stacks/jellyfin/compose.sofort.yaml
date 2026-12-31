@@ -1,0 +1,4 @@
+services:
+  jellyfin:
+    volumes:
+    - /srv/sofort:/srv/sofort:ro,rslave

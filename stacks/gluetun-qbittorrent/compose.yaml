@@ -1,0 +1,66 @@
+name: gluetun-qbittorrent
+services:
+  gluetun:
+    image: qmcgaw/gluetun:v3.41.3
+    container_name: gluetun
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    environment:
+      - VPN_SERVICE_PROVIDER=${VPN_SERVICE_PROVIDER}
+      - VPN_TYPE=${VPN_TYPE}
+      - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY}
+      - WIREGUARD_PRESHARED_KEY=${WIREGUARD_PRESHARED_KEY}
+      - WIREGUARD_ADDRESSES=${WIREGUARD_ADDRESSES}
+      - SERVER_COUNTRIES=${VPN_COUNTRIES:-Switzerland}
+      - FIREWALL_OUTBOUND_SUBNETS=${LAN_SUBNET}
+      - DNS_UPSTREAM_RESOLVER_TYPE=plain
+      - DNS_UPSTREAM_PLAIN_ADDRESSES=1.1.1.1:53,8.8.8.8:53
+      - HEALTH_TARGET_ADDRESSES=1.1.1.1:443,8.8.8.8:443
+      - TZ=Europe/Zurich
+      - HTTPPROXY=on
+    ports:
+      - "8080:8080"
+      - "6881:6881"
+      - "6881:6881/udp"
+      - "9696:9696"
+      - "5030:5030"
+      - "50300:50300"
+      - "127.0.0.1:8889:8888"
+    volumes:
+      - ${CONFIG_DIR}/gluetun:/gluetun
+    restart: unless-stopped
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls171
+    container_name: prowlarr
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun: { condition: service_healthy }
+    environment: ["PUID=${PUID}", "PGID=${PGID}", "UMASK=002", "TZ=Europe/Zurich"]
+    volumes:
+      - ${CONFIG_DIR}/prowlarr:/config
+    restart: unless-stopped
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:5.3.0_v2.1.2-ls487
+    container_name: qbittorrent
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun: { condition: service_healthy }
+    environment: ["PUID=${PUID}", "PGID=${PGID}", "UMASK=002", "TZ=Europe/Zurich", "WEBUI_PORT=8080"]
+    volumes:
+      - ${CONFIG_DIR}/qbittorrent:/config
+      - ${DATA_DIR}:/data
+    restart: unless-stopped
+  slskd:
+    image: slskd/slskd:0.26.2
+    container_name: slskd
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun: { condition: service_healthy }
+    user: "${PUID}:${PGID}"
+    environment: [SLSKD_REMOTE_CONFIGURATION=true, SLSKD_SHARED_DIR=/music]
+    volumes:
+      - ${CONFIG_DIR}/slskd:/app
+      - ${CONFIG_DIR}/slskd/config/incomplete:/app/incomplete
+      - ${DATA_DIR}/music:/music:ro
+      - ${DATA_DIR}/_slskd-downloads:/app/downloads
+    restart: unless-stopped

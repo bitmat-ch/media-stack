@@ -1,0 +1,36 @@
+{
+  "navidrome_url": "http://192.168.1.10:30043",
+  "soulsync_url": "http://192.168.1.10:30360",
+  "soulsync_api_key": "sk_…  (SoulSync-API-Schlüssel, Label «musikwunsch»)",
+  "soulsync_waechter_hc": "https://hc-ping.com/<uuid>  (optional: Check «soulsync-wunschliste», meldet /fail, wenn die Wunschliste steht)",
+  "anthropic_api_key": "sk-ant-…  (Claude API, Suche in Alltagssprache in Entdecken; ohne: Wortliste)",
+  "claude_modell": "claude-opus-5-5  (optional, z. B. claude-haiku-5-5)",
+  "claude_modell_film": "claude-haiku-5-5  (optional; Vorschläge der Film- und Seriensuche)",
+  "audiomuse_dsn": "postgresql://musikwunsch:<Passwort>@audiomuse-ai-postgres:5432/audiomusedb  (nur SELECT)",
+  "audiomuse_url": "http://audiomuse-ai-flask:8000",
+  "audiomuse_token": "<API_TOKEN aus AudioMuse, Tabelle app_config; für ähnliche Songs im Sender>",
+  "jellyfin_url": "http://192.168.1.10:30013",
+  "jellyfin_api_key": "<Jellyfin-API-Schlüssel «musikwunsch», für Filmwunsch>",
+  "seerr_url": "http://192.168.1.10:30357",
+  "seerr_api_key": "<Seerr-API-Schlüssel (Einstellungen → Allgemein)>",
+  "abs_url": "http://192.168.1.10:30383",
+  "shelfmark_url": "http://192.168.1.10:30384",
+  "shelfmark_user": "homelabbooks",
+  "radarr_sofort_url": "http://radarr-sofort:7878",
+  "radarr_sofort_api_key": "<API-Schlüssel von radarr-sofort, /opt/radarr-sofort/config.xml>",
+  "sonarr_sofort_url": "http://sonarr-sofort:8989",
+  "sonarr_sofort_api_key": "<API-Schlüssel von sonarr-sofort, /opt/sonarr-sofort/config.xml>",
+  "sofort_freigabe": ["admin"],
+  "sofort_gleichzeitig": 3,
+  "sofort_aufraeumen": "an  (an | probe | aus; Übergabe und Aufräumen alle 30 min)",
+  "shelfmark_password": "<Passwort des Shelfmark-Dienstkontos (Admin), für HomeLabBooks>",
+  "users": {
+    "<zufälliges Token der Person>": {
+      "name": "martin",
+      "navidrome_user": "martin",
+      "navidrome_password": "<Navidrome-Passwort; leer = Benutzer inaktiv>",
+      "soulsync_profile": 3,
+      "jellyfin_user": "<optional, nur wenn der Jellyfin-Name anders lautet>"
+    }
+  }
+}

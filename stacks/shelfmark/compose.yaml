@@ -1,0 +1,29 @@
+name: shelfmark
+services:
+  shelfmark:
+    image: ghcr.io/calibrain/shelfmark:v1.8.0
+    container_name: shelfmark
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: Europe/Zurich
+      INGEST_DIR: /data/ebooks-eingang
+    ports:
+    - 30384:8084
+    volumes:
+    - ${CONFIG_DIR}/shelfmark:/config
+    - ${DATA_DIR}:/data
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8084/', timeout=4)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    networks:
+    - default
+    - proxy
+    restart: unless-stopped
+networks:
+  proxy:
+    external: true

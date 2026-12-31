@@ -1,0 +1,16 @@
+name: radarr-sofort
+services:
+  radarr-sofort:
+    image: lscr.io/linuxserver/radarr:6.4.4.10685-ls317
+    container_name: radarr-sofort
+    environment: ["PUID=${PUID}", "PGID=${PGID}", "UMASK=002", "TZ=Europe/Zurich"]
+    ports: ["127.0.0.1:30393:7878"]
+    volumes:
+      - ${CONFIG_DIR}/radarr-sofort:/config
+      - /srv/sofort:/srv/sofort:rslave
+    networks: [sofort]
+    mem_limit: 1g
+    restart: unless-stopped
+networks:
+  sofort:
+    external: true
