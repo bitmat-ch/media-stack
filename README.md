@@ -18,49 +18,28 @@ Abschauen und Anpassen. Nutzt Quellen und Downloader nur für Inhalte, die ihr n
 
 ## So hängt es zusammen
 
+**Filme, Serien und Live TV**
+
 ```mermaid
 flowchart LR
-  U((Ihr))
-
-  subgraph schauen[Schauen und Hören]
-    JF[Jellyfin]
-    ND[Navidrome]
-  end
-
-  subgraph wuensche[Wünschen und Entdecken]
-    MW[Medienwunsch]
-    SE[Seerr]
-  end
-
-  subgraph holen[Beschaffen]
-    AR[Sonarr / Radarr]
-    PR[Prowlarr]
-    DL[SABnzbd / qBittorrent]
-    SS[SoulSync]
-    SL[slskd]
-  end
-
-  DATA[("/data")]
-  DI[Dispatcharr]
-  AM[AudioMuse]
-
-  U --> JF & ND
-  U --> MW & SE
-  MW -- "Filme, Serien" --> SE
-  MW -- Musik --> SS
-  MW -- Empfehlungen --> JF
-  MW <--> ND
-  MW -- "ähnliche Songs" --> AM
-  SE --> AR
-  AR -- suchen --> PR
-  AR -- laden --> DL
-  SS --> SL
-  DL & SL --> DATA
-  DATA --> JF & ND
-  DI -- "Live TV" --> JF
+  W[Seerr<br/>Medienwunsch] --> A[Sonarr<br/>Radarr]
+  A --> L[SABnzbd<br/>qBittorrent]
+  L --> J[Jellyfin]
+  D[Dispatcharr<br/>Live TV] --> J
 ```
 
-Downloader, Prowlarr und slskd laufen durchs VPN (Gluetun). Bücher und «Sofort schauen» sind im Bild weggelassen.
+**Musik**
+
+```mermaid
+flowchart LR
+  M[Medienwunsch] --> S[SoulSync]
+  S --> L[slskd]
+  L --> N[Navidrome]
+  A[AudioMuse<br/>ähnliche Songs] --> M
+```
+
+Prowlarr sucht für Sonarr und Radarr. Downloader, Prowlarr und slskd laufen durchs VPN (Gluetun), alle teilen
+sich `/data`. Bücher und «Sofort schauen» sind in den Bildern weggelassen.
 
 ## Medienwunsch
 
