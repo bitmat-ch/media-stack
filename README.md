@@ -65,6 +65,18 @@ Für die Seite in Jellyfin das Plugin «JavaScript Injector» installieren und d
   document.head.appendChild(s); })();
 ```
 
+## Welche Konten man braucht
+
+| Wofür | Was wir verwenden | Wo eintragen |
+|---|---|---|
+| Usenet-Zugang | Eweka (bezahlt) | SABnzbd, für «Sofort schauen» auch AltMount |
+| Usenet-Indexer | ein Usenet-Indexer | Prowlarr |
+| VPN für die Downloader | AirVPN (bezahlt) | `.env`: `VPN_SERVICE_PROVIDER=airvpn` und die WireGuard-Werte |
+| Musik über Soulseek | Soulseek-Konto (kostenlos) | slskd |
+| Suche in Alltagssprache (freiwillig) | Claude-API-Schlüssel (nach Verbrauch bezahlt) | `config.json` von Medienwunsch |
+
+Andere Anbieter gehen auch. Gluetun unterstützt viele VPN, die Werte heissen dort je nach Anbieter anders.
+
 ## Start
 
 Nötig sind ein Linux-Rechner mit Docker und Compose und genug RAM (allein AudioMuse darf bis 6 GB nehmen).
