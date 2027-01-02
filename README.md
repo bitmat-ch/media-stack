@@ -1,7 +1,37 @@
-# Media Stack: Filme, Serien, Live TV, Musik und «Entdecken»
+<p align="center">
+  <img src="assets/logo.svg" alt="Media Stack-Logo" width="112" height="112">
+</p>
+
+<h1 align="center">Media Stack</h1>
+
+<p align="center">
+  <strong>Filme, Serien, Live TV, Musik und «Entdecken» auf dem eigenen Server.</strong>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-blue" alt="MIT-Lizenz"></a>
+  <a href="#start"><img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Läuft mit Docker Compose"></a>
+</p>
+
+<p align="center">
+  <a href="#was-tut-was">Was tut was</a> ·
+  <a href="#medienwunsch">Medienwunsch</a> ·
+  <a href="#start">Start</a> ·
+  <a href="#adressen">Adressen</a> ·
+  <a href="#zusätze">Zusätze</a>
+</p>
 
 Vorlage aus einem Heimserver (eine Docker-VM, Medien auf einem NAS). Kein Ein-Klick-Paket, sondern etwas zum
 Abschauen und Anpassen. Nutzt Quellen und Downloader nur für Inhalte, die ihr nutzen dürft.
+
+> **Diese Anleitung wurde noch nie auf einem frischen Rechner durchgespielt.** Rechnet damit, dass ihr etwas anpassen müsst.
+
+## Überblick
+
+- **Alles an einem Ort:** schauen in Jellyfin, Musik hören mit Navidrome, Filme und Serien wünschen mit Seerr
+- **Persönliche Empfehlungen:** der eigene Dienst Medienwunsch schlägt Musik, Filme, Serien und Bücher vor und nimmt Wünsche entgegen
+- **Torrents und Soulseek nur durchs VPN:** qBittorrent, Prowlarr und slskd nutzen das Netz von Gluetun. SABnzbd (Usenet) läuft ohne VPN
+- **Einzeln nutzbar:** ein Ordner mit eigener `compose.yaml` je Programm, also nehmt nur, was ihr braucht
 
 ## Was tut was
 
@@ -38,8 +68,8 @@ flowchart LR
   A[AudioMuse<br/>ähnliche Songs] --> M
 ```
 
-Prowlarr sucht für Sonarr und Radarr. Downloader, Prowlarr und slskd laufen durchs VPN (Gluetun), alle teilen
-sich `/data`. Bücher und «Sofort schauen» sind in den Bildern weggelassen.
+Prowlarr sucht für Sonarr und Radarr. qBittorrent, Prowlarr und slskd laufen durchs VPN (Gluetun), SABnzbd
+nicht. Alle teilen sich `/data`. Bücher und «Sofort schauen» sind in den Bildern weggelassen.
 
 ## Medienwunsch
 
@@ -50,6 +80,7 @@ Eigener kleiner Python-Dienst, der alles zusammenbindet:
 - **Filme und Serien:** persönliche Empfehlungen als Jellyfin-Playlists und eine Seite «Entdecken» in Jellyfin-Web.
   Wünsche gehen an Seerr.
 - **Bücher:** dasselbe für Audiobookshelf und Shelfmark.
+- **Wochenmix:** vier Playlists pro Person, jeden Montag neu: «Neu für dich», «Favoriten», «Power» und «Entspannung».
 
 Konfiguration: `stacks/medienwunsch/config.example.json` nach `${CONFIG_DIR}/medienwunsch/config.json` kopieren,
 `chown 10001`, `chmod 600`. Die Claude-API für die Suche in Alltagssprache ist freiwillig.
@@ -80,7 +111,6 @@ Andere Anbieter gehen auch. Gluetun unterstützt viele VPN, die Werte heissen do
 ## Start
 
 Nötig sind ein Linux-Rechner mit Docker und Compose und genug RAM (allein AudioMuse darf bis 6 GB nehmen).
-Diese Anleitung wurde noch nie auf einem frischen Rechner durchgespielt.
 
 **1. Holen und ausfüllen**
 
@@ -130,11 +160,26 @@ docker compose --env-file .env -f stacks/medienwunsch/compose.yaml up -d --build
 Für den Zugriff über eigene Namen: `example.com` und `192.168.1.10` suchen und durch eure Werte ersetzen.
 Proxy-Beispiel: `stacks/proxy/`. Bücher, Music Assistant und «Sofort schauen» lassen sich später dazunehmen.
 
+## Adressen
+
+So erreicht ihr die Oberflächen nach dem Start, jeweils unter `http://<rechner>:<port>`:
+
+| Programm | Port | Programm | Port |
+|---|---|---|---|
+| Jellyfin | 30013 | Navidrome | 30043 |
+| Seerr | 30357 | SoulSync | 30360 |
+| Sonarr | 30113 | slskd | 5030 |
+| Radarr | 7878 | AudioMuse | 30431 |
+| Lidarr | 30071 | Dispatcharr | 9191 |
+| Prowlarr | 9696 | Medienwunsch | 30370 (`/app`) |
+| SABnzbd | 8090 | Audiobookshelf | 30383 |
+| qBittorrent | 8080 | Shelfmark | 30384 |
+
 ## Was wir gelernt haben
 
 - Alle *arr und Downloader sehen denselben `/data`-Ordner, sonst wird kopiert statt verschoben.
 - SQLite-Datenbanken gehören auf die lokale Platte, nicht auf NFS.
-- Downloader laufen mit `network_mode: service:gluetun`, also nur durchs VPN.
+- qBittorrent, Prowlarr und slskd laufen mit `network_mode: service:gluetun`, also nur durchs VPN.
 
 ## Zusätze
 
@@ -153,10 +198,10 @@ Proxy-Beispiel: `stacks/proxy/`. Bücher, Music Assistant und «Sofort schauen»
 Dispatcharr liest Senderlisten und Programmdaten aus `${CONFIG_DIR}/senderlisten`. `stacks/dispatcharr/beispiel.m3u`
 zeigt das Format. Quellen sind keine dabei. In Jellyfin wird Dispatcharr als HDHomeRun-Tuner eingetragen.
 
-## Lizenz
-
-MIT, siehe `LICENSE`. Die eingebundenen Programme haben ihre eigenen Lizenzen.
-
 ## Nicht enthalten
 
 Unsere iOS- und tvOS-Apps, Anmeldedienst, Überwachung und Sicherung.
+
+## Lizenz
+
+[MIT](LICENSE). Die eingebundenen Programme haben ihre eigenen Lizenzen.

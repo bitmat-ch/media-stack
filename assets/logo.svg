@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Media Stack</title>
+  <rect width="256" height="256" rx="56" fill="#2b2147"/>
+  <path d="M128 128l84 42-84 42-84-42z" fill="#5b46a0"/>
+  <path d="M128 92l84 42-84 42-84-42z" fill="#8466dd" stroke="#2b2147" stroke-width="6"/>
+  <path d="M128 44l92 46-92 46-92-46z" fill="#c3b1ff" stroke="#2b2147" stroke-width="6"/>
+  <path d="M112 68l42 22-42 22z" fill="#2b2147"/>
+</svg>
